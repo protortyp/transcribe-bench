@@ -36,11 +36,17 @@ Measured on a single consumer **NVIDIA RTX 3090 (24 GB)** at **batch size 1** ac
 ## Installation
 
 ```bash
-# Cloud clients (OpenRouter + Azure MAI-Transcribe-2.5) + metrics:
-pip install git+https://github.com/protortyp/transcribe-bench.git
+# Run CLI directly with uvx (no install needed):
+uvx --from git+https://github.com/protortyp/transcribe-bench.git transcribe-bench --help
 
-# With local open-weight runners (onnx-asr + faster-whisper):
-pip install "transcribe-bench[local] @ git+https://github.com/protortyp/transcribe-bench.git"
+# Install CLI globally with uv (OpenRouter + Azure MAI-Transcribe-2.5 + metrics):
+uv tool install git+https://github.com/protortyp/transcribe-bench.git
+
+# Or install with local open-weight runners (onnx-asr + faster-whisper):
+uv tool install "transcribe-bench[local] @ git+https://github.com/protortyp/transcribe-bench.git"
+
+# Add to an existing Python project:
+uv add git+https://github.com/protortyp/transcribe-bench.git
 ```
 
 ---
@@ -83,16 +89,16 @@ transcribe-bench transcribe \
 
 ```bash
 # Download the exact 250-utterance 5-language FLEURS test manifest:
-python scripts/prepare_fleurs5.py --out-dir data/fleurs5 --per-lang 50
+uv run --with pyarrow --with soundfile --with huggingface-hub scripts/prepare_fleurs5.py --out-dir data/fleurs5 --per-lang 50
 
 # Evaluate local $0/hr Parakeet-TDT-0.6B-v3 (ONNX):
-transcribe-bench eval --provider onnx-asr --manifest data/fleurs5/manifest.jsonl
+uv run --extra local transcribe-bench eval --provider onnx-asr --manifest data/fleurs5/manifest.jsonl
 
 # Evaluate local $0/hr Whisper-Large-v3-Turbo (CTranslate2):
-transcribe-bench eval --provider faster-whisper --model large-v3-turbo --manifest data/fleurs5/manifest.jsonl
+uv run --extra local transcribe-bench eval --provider faster-whisper --model large-v3-turbo --manifest data/fleurs5/manifest.jsonl
 
 # Evaluate MAI-Transcribe-2.5 on the exact same 250 clips:
-transcribe-bench eval --provider openrouter --model microsoft/mai-transcribe-2.5 --manifest data/fleurs5/manifest.jsonl
+uv run transcribe-bench eval --provider openrouter --model microsoft/mai-transcribe-2.5 --manifest data/fleurs5/manifest.jsonl
 ```
 
 ---
@@ -100,9 +106,9 @@ transcribe-bench eval --provider openrouter --model microsoft/mai-transcribe-2.5
 ## Development
 
 ```bash
-pip install -e ".[dev]"
-pytest
-ruff check src tests
+uv sync --extra dev
+uv run pytest
+uv run ruff check src tests
 ```
 
 ## License
